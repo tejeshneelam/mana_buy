@@ -1,13 +1,13 @@
 import React, { useRef, useState, Suspense } from 'react'
 import { Link } from 'react-router-dom'
 import { Canvas, useFrame } from '@react-three/fiber'
-import { OrbitControls } from '@react-three/drei'
+import { OrbitControls, Html, useTexture } from '@react-three/drei'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   Monitor, ArrowRight, ArrowLeft, ChevronLeft, ChevronRight,
   ShoppingBag, Gem, UtensilsCrossed, GraduationCap, Camera,
   Plane, Building, Paintbrush, Newspaper, Ship, Heart, Users,
-  Rocket, ShoppingCart, Shirt, Globe
+  Rocket, ShoppingCart, Shirt, Globe, Search, Megaphone, Target
 } from 'lucide-react'
 import * as THREE from 'three'
 import ParticleCanvas from '../components/ParticleCanvas'
@@ -16,6 +16,7 @@ import GlowCard from '../components/GlowCard'
 /* ─── 3D Scenes ─── */
 function FloatingMonitor() {
   const group = useRef()
+  const texture = useTexture('/webdev_monitor_1.png')
   useFrame((state) => {
     if (group.current) {
       group.current.rotation.y = Math.sin(state.clock.elapsedTime * 0.4) * 0.3
@@ -26,11 +27,11 @@ function FloatingMonitor() {
     <group ref={group}>
       <mesh position={[0, 0.5, 0]}>
         <boxGeometry args={[3, 2, 0.1]} />
-        <meshStandardMaterial wireframe color="#7C3AED" emissive="#7C3AED" emissiveIntensity={0.5} />
+        <meshStandardMaterial color="#1E1B4B" metalness={0.8} roughness={0.3} />
       </mesh>
-      <mesh position={[0, 0.5, 0.06]}>
-        <boxGeometry args={[2.7, 1.7, 0.01]} />
-        <meshStandardMaterial color="#A855F7" emissive="#A855F7" emissiveIntensity={0.4} transparent opacity={0.3} />
+      <mesh position={[0, 0.5, 0.051]}>
+        <planeGeometry args={[2.8, 1.8]} />
+        <meshStandardMaterial map={texture} emissiveMap={texture} emissiveIntensity={0.5} emissive="white" />
       </mesh>
       <mesh position={[0, -0.7, 0]}>
         <cylinderGeometry args={[0.08, 0.25, 0.6, 8]} />
@@ -45,60 +46,90 @@ function FloatingMonitor() {
 }
 
 function OrbitingLabels() {
-  const group = useRef()
-  useFrame((state) => {
-    if (group.current) group.current.rotation.y += 0.005
-  })
-  const labels = ['E-com', 'Health', 'Edu', 'Food', 'Travel', 'Fashion']
+  const items = [
+    { label: 'E-commerce', icon: ShoppingBag },
+    { label: 'Healthcare', icon: Heart },
+    { label: 'Education', icon: GraduationCap },
+    { label: 'Restaurants', icon: UtensilsCrossed },
+    { label: 'Travel', icon: Plane },
+    { label: 'Fashion', icon: Shirt }
+  ]
   return (
-    <group ref={group}>
-      {labels.map((_, i) => {
-        const angle = (i / labels.length) * Math.PI * 2
-        return (
-          <mesh key={i} position={[Math.cos(angle) * 2.5, Math.sin(angle * 0.5) * 0.8, Math.sin(angle) * 2.5]}>
-            <boxGeometry args={[0.8, 0.3, 0.1]} />
-            <meshStandardMaterial color="#7C3AED" emissive="#7C3AED" emissiveIntensity={0.5} transparent opacity={0.7} />
-          </mesh>
-        )
-      })}
+    <group rotation={[0.5, -0.3, 0]}>
       <mesh>
         <sphereGeometry args={[0.5, 16, 16]} />
         <meshStandardMaterial color="#A855F7" emissive="#A855F7" emissiveIntensity={0.4} wireframe />
       </mesh>
+      {items.map((item, i) => (
+        <OrbitingLabel key={i} item={item} index={i} total={items.length} />
+      ))}
+    </group>
+  )
+}
+
+function OrbitingLabel({ item, index, total }) {
+  const ref = useRef()
+  const angle = (index / total) * Math.PI * 2
+  useFrame((state) => {
+    const t = state.clock.elapsedTime * 0.5 + angle
+    if (ref.current) {
+      ref.current.position.x = Math.cos(t) * 2.5
+      ref.current.position.y = Math.sin(t * 1.5) * 0.5
+      ref.current.position.z = Math.sin(t) * 2.5
+    }
+  })
+  return (
+    <group ref={ref} scale={[0.5, 0.5, 0.5]}>
+      <Html transform center>
+        <div className="bg-[#0D0D1A]/80 backdrop-blur-md border border-brand-purple/30 px-3 py-1.5 rounded-xl flex items-center gap-2 shadow-[0_0_15px_rgba(168,85,247,0.3)]">
+          <item.icon size={16} className="text-brand-purple" />
+          <span className="font-medium text-white text-sm whitespace-nowrap">{item.label}</span>
+        </div>
+      </Html>
     </group>
   )
 }
 
 function IntegrationIcons() {
-  const group = useRef()
-  useFrame((state) => {
-    if (group.current) group.current.rotation.y += 0.004
-  })
+  const icons = [Search, Megaphone, Target, Monitor, Globe]
   return (
-    <group ref={group}>
-      {[0, 1, 2, 3, 4].map((i) => {
-        const a = (i / 5) * Math.PI * 2
-        return (
-          <mesh key={i} position={[Math.cos(a) * 2, Math.sin(a + i) * 0.5, Math.sin(a) * 2]}>
-            <boxGeometry args={[0.5, 0.5, 0.5]} />
-            <meshStandardMaterial
-              color={i % 2 === 0 ? '#7C3AED' : '#A855F7'}
-              emissive={i % 2 === 0 ? '#7C3AED' : '#A855F7'}
-              emissiveIntensity={0.5}
-            />
-          </mesh>
-        )
-      })}
+    <group rotation={[0.5, -0.3, 0]}>
       <mesh>
         <icosahedronGeometry args={[0.6, 0]} />
         <meshStandardMaterial wireframe color="#DDD6FE" emissive="#DDD6FE" emissiveIntensity={0.6} />
       </mesh>
+      {icons.map((Icon, i) => (
+        <OrbitingIcon key={i} Icon={Icon} index={i} total={icons.length} />
+      ))}
+    </group>
+  )
+}
+
+function OrbitingIcon({ Icon, index, total }) {
+  const ref = useRef()
+  const angle = (index / total) * Math.PI * 2
+  useFrame((state) => {
+    const t = state.clock.elapsedTime * 0.5 + angle
+    if (ref.current) {
+      ref.current.position.x = Math.cos(t) * 2
+      ref.current.position.y = Math.sin(t * 2 + index) * 0.5
+      ref.current.position.z = Math.sin(t) * 2
+    }
+  })
+  return (
+    <group ref={ref} scale={[0.5, 0.5, 0.5]}>
+      <Html transform center>
+        <div className="w-12 h-12 bg-gradient-to-br from-brand-purple to-brand-violet rounded-2xl flex items-center justify-center shadow-[0_0_20px_rgba(168,85,247,0.5)]">
+          <Icon size={20} className="text-white" />
+        </div>
+      </Html>
     </group>
   )
 }
 
 function LeadFormWireframe() {
   const group = useRef()
+  const texture = useTexture('/webdev_slide_leads.png')
   useFrame((state) => {
     if (group.current) {
       group.current.position.y = Math.sin(state.clock.elapsedTime * 0.5) * 0.15
@@ -108,18 +139,12 @@ function LeadFormWireframe() {
   return (
     <group ref={group}>
       <mesh position={[0, 0, 0]}>
-        <boxGeometry args={[2.5, 3, 0.05]} />
-        <meshStandardMaterial wireframe color="#7C3AED" emissive="#7C3AED" emissiveIntensity={0.4} />
+        <boxGeometry args={[2.5, 2.5, 0.05]} />
+        <meshStandardMaterial color="#1E1B4B" />
       </mesh>
-      {[0.8, 0.3, -0.2, -0.7].map((y, i) => (
-        <mesh key={i} position={[0, y, 0.03]}>
-          <boxGeometry args={[1.8, 0.2, 0.01]} />
-          <meshStandardMaterial color="#A855F7" emissive="#A855F7" emissiveIntensity={0.3} transparent opacity={0.5} />
-        </mesh>
-      ))}
-      <mesh position={[0, -1.1, 0.03]}>
-        <boxGeometry args={[1, 0.3, 0.01]} />
-        <meshStandardMaterial color="#DDD6FE" emissive="#DDD6FE" emissiveIntensity={0.6} />
+      <mesh position={[0, 0, 0.026]}>
+        <planeGeometry args={[2.4, 2.4]} />
+        <meshStandardMaterial map={texture} emissiveMap={texture} emissiveIntensity={0.6} emissive="white" />
       </mesh>
     </group>
   )
@@ -129,56 +154,62 @@ function ServerCloud() {
   const group = useRef()
   useFrame((state) => {
     if (group.current) {
-      group.current.rotation.y += 0.003
       group.current.position.y = Math.sin(state.clock.elapsedTime * 0.5) * 0.2
     }
   })
   return (
     <group ref={group}>
-      {[-0.8, 0, 0.8].map((x, i) => (
-        <mesh key={i} position={[x, -0.5, 0]}>
-          <boxGeometry args={[0.6, 1.2, 0.4]} />
-          <meshStandardMaterial color="#1E1B4B" emissive="#7C3AED" emissiveIntensity={0.3} metalness={0.8} roughness={0.3} />
-        </mesh>
+      {[-1, 0, 1].map((x, i) => (
+        <group key={i} position={[x * 1.5, -0.5, 0]} scale={[0.5, 0.5, 0.5]}>
+           <Html transform center>
+             <div className="bg-[#0D0D1A]/90 border border-brand-purple/40 p-3 rounded-xl flex flex-col items-center gap-2 shadow-[0_0_15px_rgba(168,85,247,0.3)]">
+               <Monitor size={20} className="text-brand-purple" />
+               <div className="h-1 w-6 bg-brand-purple/50 rounded-full" />
+             </div>
+           </Html>
+        </group>
       ))}
       <mesh position={[0, 1, 0]}>
         <sphereGeometry args={[0.8, 16, 16]} />
         <meshStandardMaterial wireframe color="#A855F7" emissive="#A855F7" emissiveIntensity={0.5} />
       </mesh>
-      {[0, 1, 2].map((i) => {
-        const x = -0.8 + i * 0.8
-        return (
-          <mesh key={`line-${i}`} position={[x, 0.3, 0]}>
-            <cylinderGeometry args={[0.02, 0.02, 0.8, 4]} />
-            <meshStandardMaterial color="#A855F7" emissive="#A855F7" emissiveIntensity={0.6} />
-          </mesh>
-        )
-      })}
     </group>
   )
 }
 
 function MultiChannelArrows() {
-  const group = useRef()
-  useFrame((state) => {
-    if (group.current) group.current.rotation.y += 0.005
-  })
+  const icons = [Search, ShoppingCart, Globe, Monitor, Rocket]
   return (
-    <group ref={group}>
+    <group rotation={[0.5, -0.3, 0]}>
       <mesh>
         <sphereGeometry args={[0.5, 16, 16]} />
         <meshStandardMaterial color="#7C3AED" emissive="#7C3AED" emissiveIntensity={0.6} />
       </mesh>
-      {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => {
-        const angle = (i / 8) * Math.PI * 2
-        const len = 2
-        return (
-          <mesh key={i} position={[Math.cos(angle) * len * 0.5, Math.sin(angle * 0.3) * 0.5, Math.sin(angle) * len * 0.5]} rotation={[0, 0, angle]}>
-            <cylinderGeometry args={[0.03, 0.03, len, 4]} />
-            <meshStandardMaterial color="#A855F7" emissive="#A855F7" emissiveIntensity={0.5} transparent opacity={0.6} />
-          </mesh>
-        )
-      })}
+      {icons.map((Icon, i) => (
+        <OrbitingChannel key={i} Icon={Icon} index={i} total={icons.length} />
+      ))}
+    </group>
+  )
+}
+
+function OrbitingChannel({ Icon, index, total }) {
+  const ref = useRef()
+  const angle = (index / total) * Math.PI * 2
+  useFrame((state) => {
+    const t = state.clock.elapsedTime * 0.6 + angle
+    if (ref.current) {
+      ref.current.position.x = Math.cos(t) * 1.8
+      ref.current.position.y = Math.sin(t * 1.5) * 0.5
+      ref.current.position.z = Math.sin(t) * 1.8
+    }
+  })
+  return (
+    <group ref={ref} scale={[0.5, 0.5, 0.5]}>
+      <Html transform center>
+        <div className="w-10 h-10 bg-brand-bg border border-brand-purple rounded-full flex items-center justify-center shadow-[0_0_10px_rgba(168,85,247,0.4)]">
+          <Icon size={16} className="text-brand-purple" />
+        </div>
+      </Html>
     </group>
   )
 }
@@ -187,23 +218,39 @@ function ShieldGear() {
   const group = useRef()
   useFrame((state) => {
     if (group.current) {
-      group.current.rotation.y += 0.008
       group.current.position.y = Math.sin(state.clock.elapsedTime * 0.4) * 0.15
     }
   })
   return (
     <group ref={group}>
-      <mesh rotation={[0, 0, 0]}>
-        <torusGeometry args={[1.2, 0.08, 8, 32]} />
-        <meshStandardMaterial color="#7C3AED" emissive="#7C3AED" emissiveIntensity={0.5} />
-      </mesh>
-      <mesh rotation={[Math.PI / 4, 0, 0]}>
-        <torusGeometry args={[1.2, 0.08, 8, 32]} />
+      <group scale={[0.6, 0.6, 0.6]}>
+        <Html transform center>
+          <div className="w-20 h-20 bg-[#0D0D1A]/80 backdrop-blur-md border border-brand-purple rounded-2xl flex items-center justify-center shadow-[0_0_30px_rgba(168,85,247,0.5)]">
+            <Heart size={32} className="text-brand-purple" />
+          </div>
+        </Html>
+      </group>
+      <SpinningTorus />
+    </group>
+  )
+}
+
+function SpinningTorus() {
+  const ref1 = useRef()
+  const ref2 = useRef()
+  useFrame(() => {
+    if(ref1.current) ref1.current.rotation.z += 0.01
+    if(ref2.current) ref2.current.rotation.x += 0.01
+  })
+  return (
+    <group>
+      <mesh ref={ref1} rotation={[0, 0, 0]}>
+        <torusGeometry args={[1.5, 0.02, 8, 32]} />
         <meshStandardMaterial color="#A855F7" emissive="#A855F7" emissiveIntensity={0.5} />
       </mesh>
-      <mesh>
-        <icosahedronGeometry args={[0.6, 0]} />
-        <meshStandardMaterial wireframe color="#DDD6FE" emissive="#DDD6FE" emissiveIntensity={0.6} />
+      <mesh ref={ref2} rotation={[Math.PI / 2, 0, 0]}>
+        <torusGeometry args={[1.5, 0.02, 8, 32]} />
+        <meshStandardMaterial color="#7C3AED" emissive="#7C3AED" emissiveIntensity={0.5} />
       </mesh>
     </group>
   )
@@ -265,7 +312,7 @@ export default function WebDevelopment() {
 
   /* Auto-advance */
   React.useEffect(() => {
-    const interval = setInterval(nextSlide, 4000)
+    const interval = setInterval(nextSlide, 8000)
     return () => clearInterval(interval)
   }, [])
 

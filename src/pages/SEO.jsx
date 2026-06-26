@@ -1,7 +1,7 @@
 import React, { useRef, Suspense } from 'react'
 import { Link } from 'react-router-dom'
 import { Canvas, useFrame } from '@react-three/fiber'
-import { OrbitControls } from '@react-three/drei'
+import { OrbitControls, Html } from '@react-three/drei'
 import { motion } from 'framer-motion'
 import { Search, ArrowRight, Globe, Link2, Settings, MapPin, TrendingUp, FileSearch, BarChart3, CheckCircle } from 'lucide-react'
 import * as THREE from 'three'
@@ -19,54 +19,53 @@ function SearchBarScene() {
   })
 
   return (
-    <group ref={group}>
-      {/* Search bar */}
-      <mesh position={[0, -0.5, 0]}>
-        <boxGeometry args={[4, 0.5, 0.3]} />
-        <meshStandardMaterial color="#1E1B4B" emissive="#7C3AED" emissiveIntensity={0.2} metalness={0.6} roughness={0.3} />
-      </mesh>
-      {/* Search lens */}
-      <mesh position={[-1.5, -0.5, 0.2]}>
-        <sphereGeometry args={[0.12, 16, 16]} />
-        <meshStandardMaterial color="#A855F7" emissive="#A855F7" emissiveIntensity={0.8} />
-      </mesh>
+    <group ref={group} rotation={[0.2, -0.2, 0]}>
+      {/* Search bar HTML */}
+      <group position={[0, -0.5, 0]} scale={[0.5, 0.5, 0.5]}>
+        <Html transform center>
+           <div className="w-96 max-w-full bg-[#0D0D1A]/90 backdrop-blur-md border border-brand-purple rounded-full py-4 px-6 flex items-center gap-4 shadow-[0_0_30px_rgba(168,85,247,0.4)]">
+              <Search className="text-brand-purple" size={24} />
+              <div className="text-brand-muted text-lg tracking-widest font-mono whitespace-nowrap overflow-hidden border-r-2 border-brand-purple pr-1 animate-pulse">grow my business...</div>
+              <div className="ml-auto w-10 h-10 rounded-full bg-gradient-to-br from-brand-purple to-brand-violet flex items-center justify-center shrink-0">
+                <ArrowRight size={20} className="text-white" />
+              </div>
+           </div>
+        </Html>
+      </group>
+      
       {/* Floating keywords */}
       {[
-        { text: 'SEO', y: 0.5, x: -1 },
-        { text: 'rank', y: 1.2, x: 0.5 },
-        { text: 'traffic', y: 0.8, x: 1.2 },
-        { text: 'keywords', y: 1.5, x: -0.3 },
-        { text: 'links', y: 0.3, x: -1.5 },
-        { text: 'organic', y: 1.8, x: 0.8 },
-        { text: 'meta', y: 1, x: -0.8 },
-        { text: 'index', y: 0.6, x: 1.5 },
+        { text: '#SEO', y: 0.6, x: -1.8 },
+        { text: '#Ranking', y: 1.4, x: 0.8 },
+        { text: '#Traffic', y: 0.8, x: 1.8 },
+        { text: '#Keywords', y: 1.6, x: -0.4 },
+        { text: '#Backlinks', y: -0.2, x: -2.2 },
+        { text: '#Growth', y: 1.8, x: 1.4 },
+        { text: '#Google', y: 1.2, x: -1.2 },
+        { text: '#Leads', y: 0.2, x: 2.2 },
       ].map((kw, i) => (
-        <FloatingKeyword key={i} index={i} x={kw.x} baseY={kw.y} />
+        <FloatingKeyword key={i} index={i} x={kw.x} baseY={kw.y} text={kw.text} />
       ))}
     </group>
   )
 }
 
-function FloatingKeyword({ index, x, baseY }) {
+function FloatingKeyword({ index, x, baseY, text }) {
   const ref = useRef()
   useFrame((state) => {
     if (ref.current) {
       ref.current.position.y = baseY + Math.sin(state.clock.elapsedTime * 0.5 + index) * 0.3
       ref.current.position.x = x + Math.sin(state.clock.elapsedTime * 0.3 + index * 0.5) * 0.2
-      ref.current.material.opacity = 0.3 + Math.sin(state.clock.elapsedTime + index) * 0.3
     }
   })
   return (
-    <mesh ref={ref} position={[x, baseY, 0]}>
-      <boxGeometry args={[0.6 + Math.random() * 0.4, 0.15, 0.05]} />
-      <meshStandardMaterial
-        color={index % 2 === 0 ? '#7C3AED' : '#A855F7'}
-        emissive={index % 2 === 0 ? '#7C3AED' : '#A855F7'}
-        emissiveIntensity={0.6}
-        transparent
-        opacity={0.5}
-      />
-    </mesh>
+    <group ref={ref} position={[x, baseY, 0]} scale={[0.5, 0.5, 0.5]}>
+       <Html transform center>
+          <div className="bg-brand-purple/20 backdrop-blur-sm border border-brand-purple/50 px-4 py-2 rounded-full text-white font-medium text-sm shadow-[0_0_15px_rgba(168,85,247,0.2)]">
+             {text}
+          </div>
+       </Html>
+    </group>
   )
 }
 

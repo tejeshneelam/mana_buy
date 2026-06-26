@@ -1,7 +1,7 @@
 import React, { useRef, Suspense } from 'react'
 import { Link } from 'react-router-dom'
 import { Canvas, useFrame } from '@react-three/fiber'
-import { OrbitControls } from '@react-three/drei'
+import { OrbitControls, Html } from '@react-three/drei'
 import { motion } from 'framer-motion'
 import { Megaphone, ArrowRight, Share2, PenTool, BarChart3, Users, Lightbulb, Target, Zap } from 'lucide-react'
 import * as THREE from 'three'
@@ -11,9 +11,6 @@ import CounterStat from '../components/CounterStat'
 
 /* ─── 3D: Orbiting Social Platform Cubes ─── */
 function SocialOrbit() {
-  const group = useRef()
-  useFrame(() => { if (group.current) group.current.rotation.y += 0.004 })
-
   const platforms = [
     { color: '#E1306C', label: 'IG' },
     { color: '#1877F2', label: 'FB' },
@@ -24,19 +21,19 @@ function SocialOrbit() {
   ]
 
   return (
-    <group ref={group}>
+    <group>
       <mesh>
         <sphereGeometry args={[0.7, 16, 16]} />
         <meshStandardMaterial color="#7C3AED" emissive="#7C3AED" emissiveIntensity={0.5} wireframe />
       </mesh>
       {platforms.map((p, i) => (
-        <OrbitCube key={i} color={p.color} index={i} total={platforms.length} />
+        <OrbitCube key={i} color={p.color} index={i} total={platforms.length} label={p.label} />
       ))}
     </group>
   )
 }
 
-function OrbitCube({ color, index, total }) {
+function OrbitCube({ color, index, total, label }) {
   const ref = useRef()
   const angle = (index / total) * Math.PI * 2
   useFrame((state) => {
@@ -45,15 +42,16 @@ function OrbitCube({ color, index, total }) {
       ref.current.position.x = Math.cos(t) * 2.5
       ref.current.position.y = Math.sin(t * 0.6 + index) * 0.7
       ref.current.position.z = Math.sin(t) * 2.5
-      ref.current.rotation.x += 0.015
-      ref.current.rotation.y += 0.01
     }
   })
   return (
-    <mesh ref={ref}>
-      <boxGeometry args={[0.45, 0.45, 0.45]} />
-      <meshStandardMaterial color={color} emissive={color} emissiveIntensity={0.4} />
-    </mesh>
+    <group ref={ref} scale={[0.5, 0.5, 0.5]}>
+      <Html transform center>
+        <div className="w-14 h-14 rounded-2xl flex items-center justify-center font-bold text-white text-lg shadow-lg backdrop-blur-md border-2 border-white/20 transition-transform duration-300" style={{ backgroundColor: color, boxShadow: `0 0 20px ${color}80` }}>
+          {label}
+        </div>
+      </Html>
+    </group>
   )
 }
 

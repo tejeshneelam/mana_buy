@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { Canvas, useFrame } from '@react-three/fiber'
 import { OrbitControls } from '@react-three/drei'
 import { motion } from 'framer-motion'
-import { Monitor, Megaphone, Search, Target, ArrowRight, Code, BarChart3, Users, TrendingUp, Zap, RefreshCcw, Smile, Eye, ChartBar } from 'lucide-react'
+import { Monitor, Megaphone, Search, Target, ArrowRight } from 'lucide-react'
 import * as THREE from 'three'
 import ParticleCanvas from '../components/ParticleCanvas'
 

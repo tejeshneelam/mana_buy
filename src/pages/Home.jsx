@@ -1,9 +1,9 @@
 import React, { useRef, useState, useEffect, Suspense } from 'react'
 import { Link } from 'react-router-dom'
 import { Canvas, useFrame } from '@react-three/fiber'
-import { OrbitControls, Grid } from '@react-three/drei'
+import { OrbitControls, Grid, useTexture } from '@react-three/drei'
 import { motion } from 'framer-motion'
-import { Monitor, Megaphone, Search, Target, ArrowRight, ChevronDown, Star } from 'lucide-react'
+import { Monitor, Megaphone, Search, Target, ArrowRight, ChevronDown, Star, Quote } from 'lucide-react'
 import * as THREE from 'three'
 import ParticleCanvas from '../components/ParticleCanvas'
 import GlowCard from '../components/GlowCard'
@@ -90,68 +90,37 @@ function HeroScene() {
 /* Laptop 3D model built from primitives */
 function LaptopBase() {
   const groupRef = useRef()
-  useFrame((state) => {
-    if (groupRef.current) {
-      groupRef.current.rotation.y = Math.sin(state.clock.elapsedTime * 0.3) * 0.2
-      groupRef.current.position.y = Math.sin(state.clock.elapsedTime * 0.5) * 0.15
-    }
-  })
+  const texture = useTexture('/dashboard.png')
+
+  // Removed automatic rotation and parallax. Stays completely still.
+
   return (
-    <group ref={groupRef} position={[0, -0.5, 0]}>
+    <group ref={groupRef} position={[0, -1.4, 0]} scale={[1.6, 1.6, 1.6]}>
       {/* Base */}
-      <mesh position={[0, 0, 0]} rotation={[-0.1, 0, 0]}>
-        <boxGeometry args={[3, 0.1, 2]} />
+      <mesh position={[0, 0, 0.2]} rotation={[-0.1, 0, 0]}>
+        <boxGeometry args={[3.2, 0.1, 2.2]} />
         <meshStandardMaterial color="#1E1B4B" metalness={0.8} roughness={0.3} />
       </mesh>
-      {/* Screen back */}
-      <mesh position={[0, 1.5, -0.95]} rotation={[0.2, 0, 0]}>
-        <boxGeometry args={[3, 2, 0.08]} />
-        <meshStandardMaterial color="#0D0D1A" metalness={0.9} roughness={0.2} />
-      </mesh>
-      {/* Screen face */}
-      <mesh position={[0, 1.5, -0.9]} rotation={[0.2, 0, 0]}>
-        <boxGeometry args={[2.7, 1.7, 0.02]} />
-        <meshStandardMaterial
-          color="#7C3AED"
-          emissive="#7C3AED"
-          emissiveIntensity={0.8}
-          transparent
-          opacity={0.6}
-        />
-      </mesh>
-      {/* Code lines on screen */}
-      {[0, 1, 2, 3, 4, 5, 6].map((i) => (
-        <CodeLine key={i} index={i} />
-      ))}
+      
+      {/* Screen Hinge Group */}
+      <group position={[0, 0, -0.9]} rotation={[0.05, 0, 0]}>
+        {/* Screen back */}
+        <mesh position={[0, 1.05, 0]}>
+          <boxGeometry args={[3.2, 2.1, 0.08]} />
+          <meshStandardMaterial color="#0D0D1A" metalness={0.9} roughness={0.2} />
+        </mesh>
+        {/* Screen face with texture */}
+        <mesh position={[0, 1.05, 0.041]}>
+          <planeGeometry args={[3.0, 1.9]} />
+          <meshStandardMaterial
+            map={texture}
+            emissiveMap={texture}
+            emissiveIntensity={0.6}
+            emissive="white"
+          />
+        </mesh>
+      </group>
     </group>
-  )
-}
-
-function CodeLine({ index }) {
-  const meshRef = useRef()
-  const width = 0.5 + Math.random() * 1.5
-  const xPos = -1 + Math.random() * 0.5
-
-  useFrame((state) => {
-    if (meshRef.current) {
-      const baseY = 2.1 - index * 0.22
-      const scrollOffset = (state.clock.elapsedTime * 0.3) % 2
-      meshRef.current.position.y = baseY + scrollOffset
-      meshRef.current.material.opacity = meshRef.current.position.y > 2.3 || meshRef.current.position.y < 0.8 ? 0 : 0.7
-    }
-  })
-
-  return (
-    <mesh ref={meshRef} position={[xPos, 2.1 - index * 0.22, -0.82]} rotation={[0.2, 0, 0]}>
-      <boxGeometry args={[width, 0.06, 0.01]} />
-      <meshStandardMaterial
-        color={index % 2 === 0 ? '#A855F7' : '#DDD6FE'}
-        emissive={index % 2 === 0 ? '#A855F7' : '#DDD6FE'}
-        emissiveIntensity={0.5}
-        transparent
-        opacity={0.7}
-      />
-    </mesh>
   )
 }
 
@@ -308,15 +277,7 @@ export default function Home() {
 
         {/* Content Overlay */}
         <div className="relative z-10 text-center px-4 max-w-4xl mx-auto">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-          >
-            <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-brand-purple/40 bg-brand-purple/10 text-xs font-medium text-brand-violet mb-6">
-              🚀 Premium Web Agency
-            </span>
-          </motion.div>
+          {/* Removed Premium Web Agency badge */}
 
           <motion.h1
             className="text-5xl sm:text-6xl md:text-8xl font-black tracking-tight leading-[1.05] mb-6"
@@ -358,16 +319,7 @@ export default function Home() {
             </Link>
           </motion.div>
 
-          {/* Scroll indicator */}
-          <motion.div
-            className="mt-16 flex flex-col items-center gap-2 text-brand-muted/50"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 1.2 }}
-          >
-            <ChevronDown size={24} className="animate-bounce-arrow" />
-            <span className="text-xs uppercase tracking-widest">Scroll to explore</span>
-          </motion.div>
+          {/* Removed Scroll indicator */}
         </div>
       </section>
 
@@ -385,47 +337,93 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ─── Section 1.3: Services Overview ─── */}
-      <section className="py-20 md:py-28 bg-brand-bg">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="relative bg-brand-bg">
+        <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
+          <ParticleCanvas density={300} />
+          <div className="absolute inset-0 bg-gradient-to-b from-brand-bg via-transparent to-brand-bg opacity-80" />
+        </div>
+
+      {/* ─── Section 1.3: Services Overview (Premium Bento Grid) ─── */}
+      <section className="py-20 md:py-32 relative z-10">
+        <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-brand-border to-transparent" />
+        
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <motion.div
-            className="text-center mb-14"
+            className="text-center mb-16 md:mb-20"
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.6 }}
           >
-            <span className="text-xs uppercase tracking-[0.2em] text-brand-purple font-semibold">What We Do</span>
-            <h2 className="text-4xl md:text-5xl font-bold mt-3 mb-4">
-              Services That Power <span className="glow-text">Digital Growth</span>
+            <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-brand-purple/20 bg-brand-surface text-xs font-semibold uppercase tracking-widest text-brand-violet mb-6">
+              <span className="w-2 h-2 rounded-full bg-brand-purple animate-pulse" />
+              What We Do
+            </span>
+            <h2 className="text-4xl md:text-6xl font-black mt-3 mb-6 tracking-tight">
+              Services That Power <br className="hidden md:block" />
+              <span className="glow-text">Digital Growth</span>
             </h2>
-            <p className="text-brand-muted max-w-2xl mx-auto">
-              We empower businesses to grow through expert Website Development, Digital Marketing, and SEO.
+            <p className="text-brand-muted text-lg max-w-2xl mx-auto">
+              We empower businesses to dominate their market through expert Website Development, Digital Marketing, and Search Engine Optimization.
             </p>
           </motion.div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {services.map((svc, i) => (
-              <GlowCard key={svc.title} delay={i * 0.1} className="p-8">
-                <div className="w-14 h-14 rounded-2xl bg-brand-purple/15 flex items-center justify-center mb-5 animate-pulse-glow">
-                  <svc.icon size={28} className="text-brand-violet" />
-                </div>
-                <h3 className="text-xl font-bold mb-3">{svc.title}</h3>
-                <p className="text-brand-muted text-sm leading-relaxed mb-4">{svc.desc}</p>
-                <Link
-                  to={svc.path}
-                  className="inline-flex items-center gap-1 text-sm font-semibold text-brand-violet hover:text-brand-glow transition-colors"
-                >
-                  View Service <ArrowRight size={14} />
-                </Link>
-              </GlowCard>
-            ))}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {services.map((svc, i) => {
+              // Bento Box Grid Configuration
+              const gridClass = i === 0 ? "md:col-span-2" :
+                                i === 1 ? "md:col-span-1" :
+                                i === 2 ? "md:col-span-1" :
+                                "md:col-span-2";
+              
+              return (
+                <GlowCard key={svc.title} delay={i * 0.1} className={`relative overflow-hidden group p-0 ${gridClass} border-brand-border/40 bg-brand-surface/20`}>
+                  
+                  {/* Animated Hover Gradient Overlay */}
+                  <div className={`absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700 bg-gradient-to-br ${i % 2 === 0 ? 'from-brand-purple/10 to-transparent' : 'from-brand-violet/10 to-transparent'} pointer-events-none`} />
+                  
+                  {/* Large Decorative Watermark Icon */}
+                  <div className="absolute -right-12 -bottom-12 text-brand-purple/[0.03] transition-transform duration-700 group-hover:scale-110 group-hover:-rotate-12 group-hover:text-brand-purple/[0.08] pointer-events-none">
+                    <svc.icon size={260} strokeWidth={1} />
+                  </div>
+
+                  <div className="relative p-8 md:p-10 h-full flex flex-col justify-between min-h-[320px] md:min-h-[380px] z-10">
+                    <div>
+                      {/* Icon Box */}
+                      <div className="w-16 h-16 rounded-2xl bg-brand-bg border border-brand-border/80 flex items-center justify-center mb-8 shadow-xl shadow-black/40 group-hover:border-brand-purple/50 group-hover:shadow-brand-purple/20 transition-all duration-500 group-hover:-translate-y-1">
+                        <svc.icon size={30} className="text-brand-violet" />
+                      </div>
+                      
+                      <h3 className="text-2xl md:text-3xl font-bold mb-4 group-hover:text-transparent group-hover:bg-clip-text group-hover:bg-gradient-to-r group-hover:from-white group-hover:to-brand-glow transition-all duration-500">
+                        {svc.title}
+                      </h3>
+                      
+                      <p className="text-brand-muted/90 text-base leading-relaxed max-w-md">
+                        {svc.desc}
+                      </p>
+                    </div>
+
+                    <div className="mt-10">
+                      <Link
+                        to={svc.path}
+                        className="inline-flex items-center gap-3 text-sm font-semibold text-brand-text group-hover:text-brand-violet transition-colors"
+                      >
+                        Explore Service 
+                        <span className="w-10 h-10 rounded-full bg-brand-bg border border-brand-border/80 flex items-center justify-center group-hover:bg-brand-purple group-hover:border-brand-purple group-hover:text-white transition-all duration-300 group-hover:translate-x-2 shadow-lg shadow-black/20 group-hover:shadow-brand-purple/40">
+                          <ArrowRight size={16} />
+                        </span>
+                      </Link>
+                    </div>
+                  </div>
+                </GlowCard>
+              )
+            })}
           </div>
         </div>
       </section>
 
       {/* ─── Section 1.4: 3D Feature Showcase ─── */}
-      <section className="py-20 md:py-28 bg-brand-surface/50">
+      <section className="py-20 md:py-28 bg-brand-surface/20 relative z-10 backdrop-blur-sm border-y border-white/5">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
             {/* Left: Tabs */}
@@ -472,7 +470,7 @@ export default function Home() {
               <Suspense fallback={<div className="w-full h-full flex items-center justify-center"><div className="purple-spinner" /></div>}>
                 <Canvas
                   gl={{ alpha: true, antialias: true }}
-                  camera={{ position: [0, 1, 6], fov: 45 }}
+                  camera={{ position: [0, 1.5, 6.5], fov: 45 }}
                   style={{ background: 'transparent' }}
                 >
                   <FeatureScene activeTab={activeTab} />
@@ -484,7 +482,7 @@ export default function Home() {
       </section>
 
       {/* ─── Section 1.5: Portfolio Preview ─── */}
-      <section className="py-20 md:py-28 bg-brand-bg">
+      <section className="py-20 md:py-28 relative z-10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <motion.div
             className="text-center mb-14"
@@ -540,7 +538,7 @@ export default function Home() {
       </section>
 
       {/* ─── Section 1.6: Stats Counter ─── */}
-      <section className="py-16 bg-brand-bg relative">
+      <section className="py-16 relative z-10">
         <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-brand-purple to-transparent" />
         <div className="max-w-5xl mx-auto px-4">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
@@ -553,7 +551,7 @@ export default function Home() {
       </section>
 
       {/* ─── Section 1.7: Why Choose ManaBuy ─── */}
-      <section className="py-20 md:py-28 bg-brand-surface/30">
+      <section className="py-20 md:py-28 bg-brand-surface/20 relative z-10 backdrop-blur-sm border-y border-white/5">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <motion.div
             className="text-center mb-14"
@@ -591,6 +589,8 @@ export default function Home() {
         </div>
       </section>
 
+      </div> {/* End 3D Background Wrapper */}
+
       {/* ─── Section 1.8: Testimonials ─── */}
       <section className="py-20 md:py-28 bg-brand-bg">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -615,33 +615,43 @@ export default function Home() {
             </p>
           </motion.div>
 
-          <div
-            ref={testimonialRef}
-            className="flex gap-5 overflow-x-auto scrollbar-hide pb-4 snap-x snap-mandatory"
-            style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
-          >
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8 mt-16 pb-12">
             {testimonials.map((t, i) => (
-              <div
+              <motion.div
                 key={i}
-                className="glass-card p-6 min-w-[320px] sm:min-w-[380px] shrink-0 snap-start"
-                style={{ transform: 'none' }}
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.5, delay: i * 0.1 }}
+                className={`relative group rounded-3xl p-px bg-gradient-to-b from-brand-border/50 to-transparent hover:from-brand-purple/60 hover:to-brand-violet/20 transition-all duration-500
+                  ${i % 3 === 1 ? 'lg:translate-y-12' : ''}
+                `}
               >
-                <div className="flex items-center gap-3 mb-4">
-                  <div className="w-11 h-11 rounded-full bg-gradient-to-br from-brand-purple to-brand-violet flex items-center justify-center text-white font-bold text-sm">
-                    {t.initials}
+                <div className="absolute inset-0 bg-brand-purple/10 rounded-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 blur-2xl" />
+                <div className="relative h-full flex flex-col bg-[#0D0D1A]/80 backdrop-blur-xl rounded-[23px] p-8 overflow-hidden shadow-2xl">
+                  <Quote className="absolute -top-4 -right-4 w-32 h-32 text-brand-purple/5 -rotate-12 group-hover:scale-110 group-hover:text-brand-purple/20 transition-all duration-500" />
+                  
+                  <div className="flex gap-1 mb-6">
+                    {[...Array(5)].map((_, j) => (
+                      <Star key={j} size={16} className="fill-yellow-400 text-yellow-400 drop-shadow-[0_0_8px_rgba(250,204,21,0.4)]" />
+                    ))}
                   </div>
-                  <div>
-                    <p className="font-semibold text-sm">{t.name}</p>
-                    <p className="text-xs text-brand-muted">{t.business}</p>
+
+                  <p className="text-brand-muted leading-relaxed mb-8 relative z-10 text-[15px]">
+                    "{t.quote}"
+                  </p>
+
+                  <div className="flex items-center gap-4 mt-auto">
+                    <div className="w-12 h-12 rounded-full bg-gradient-to-br from-brand-purple to-brand-violet flex items-center justify-center text-white font-bold shadow-lg shadow-brand-purple/30 group-hover:scale-110 transition-transform duration-300">
+                      {t.initials}
+                    </div>
+                    <div>
+                      <p className="font-bold text-white group-hover:text-brand-purple transition-colors">{t.name}</p>
+                      <p className="text-sm text-brand-muted">{t.business}</p>
+                    </div>
                   </div>
                 </div>
-                <div className="flex gap-0.5 mb-3">
-                  {[...Array(5)].map((_, j) => (
-                    <Star key={j} size={14} className="fill-yellow-400 text-yellow-400" />
-                  ))}
-                </div>
-                <p className="text-sm text-brand-muted/90 leading-relaxed">&ldquo;{t.quote}&rdquo;</p>
-              </div>
+              </motion.div>
             ))}
           </div>
         </div>
